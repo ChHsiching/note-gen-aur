@@ -1,7 +1,7 @@
 # Maintainer: ChHsich <hsichingchang@gmail.com>
 pkgname=note-gen
 _pkgname=note-gen
-pkgver=0.40.0
+pkgver=0.40.1
 pkgrel=1
 pkgdesc="A cross-platform Markdown note-taking application with AI integration (X11/Wayland compatible)"
 arch=('x86_64')
@@ -14,7 +14,7 @@ provides=('note-gen')
 conflicts=('note-gen-bin')
 options=('!strip' '!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/note-gen-v$pkgver.tar.gz")
-sha256sums=('1db8887618d4674bbbabde555e6f0d78235ac407948f41c79919ee0558194de5')
+sha256sums=('33a0683b91d54bf31c29a88c7fe41400a8591eddb3580ebe3c5fe0d7c7414313')
 
 install=$pkgname.install
 
