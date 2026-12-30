@@ -42,6 +42,12 @@ const additions = Object.entries(settings)
 if (additions.length) fs.appendFileSync(path, '\n' + additions.join('\n') + '\n');
 NODE
 
+    # GitHub-hosted runners time out on upstream's rsproxy mirror.
+    # Use crates.io there and leave local builds' source settings intact.
+    if [[ ${GITHUB_ACTIONS:-} == true && -f .cargo/config.toml ]]; then
+        sed -i '/^replace-with = "rsproxy"$/d' .cargo/config.toml
+    fi
+
     cd src-tauri
     export CARGO_HOME="$srcdir/.cargo"
     cargo fetch --locked
