@@ -77,7 +77,7 @@ jobs:
         pacman -S --needed --noconfirm \
           rust nodejs npm pnpm pkgconf clang \
           gtk3 webkit2gtk-4.1 libappindicator-gtk3 librsvg libvips libxcb libxrandr \
-          dbus pipewire wayland libglvnd glib2 mesa sqlite patchelf
+          dbus pipewire wayland libglvnd glib2 mesa sqlite openssl patchelf
 
     - name: Build gate — real makepkg build, then regenerate .SRCINFO
       if: env.NO_CHANGES != 'true'
@@ -86,20 +86,8 @@ jobs:
         useradd -m builder 2>/dev/null || true
         chown -R builder:builder .
 
-        # The gate: if the package cannot be built on current Arch from
-        # official-repo dependencies, this fails and nothing is pushed
-        # to the AUR.
-        #
-        # Two phases with a CI-only detour in between: Turbopack's
-        # PostCSS worker deadlocks on 4-core runners (vercel/next.js
-        # discussions/84495), so CI builds the frontend with webpack,
-        # with type checking disabled (upstream's turbopack builds do
-        # not run that validation either). The PKGBUILD is untouched —
-        # users keep building the upstream way. Revisit when the
-        # upstream bug is fixed.
-        runuser -u builder -- makepkg --nobuild --noconfirm
-        runuser -u builder -- bash -c 'cd src/note-gen-note-gen-v*/ && sed -i "s/next build --turbopack/next build/" package.json && sed -i "s|^export default configuredNext;|configuredNext.typescript = { ignoreBuildErrors: true };\nexport default configuredNext;|" next.config.ts'
-        runuser -u builder -- makepkg -sf --noextract --noconfirm
+        # Build the same sources as AUR users, including TypeScript checks.
+        runuser -u builder -- makepkg -f --noconfirm
 
         # .SRCINFO is always regenerated from the final PKGBUILD —
         # no template editing, no stale filenames, no null garbage.
