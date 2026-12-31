@@ -1,150 +1,64 @@
-# NoteGen AUR 包维护仓库
+# NoteGen for Arch Linux
 
-这是 [NoteGen](https://github.com/codexu/note-gen) 的 Arch Linux AUR 包的自动化维护仓库。
+[![AUR version][version-badge]][aur]
+[![Build status][build-badge]][builds]
+[![NoteGen license][license-badge]][license]
 
-[English](README_EN.md) | 简体中文
+**English** · [简体中文](README.zh-CN.md) · [Maintainer guide](MAINTAINING.md)
 
-## 🔧 自动化功能
+[NoteGen][upstream] is a local-first Markdown app that helps you collect scattered information and organize it into clear notes with AI.
 
-- ✅ **版本监控**: 每小时自动检查上游新版本
-- ✅ **自动构建**: 发现新版本时自动构建和测试
-- ✅ **PKGBUILD更新**: 自动更新版本号和校验和
-- ✅ **AUR部署**: 自动提交更新到 AUR 仓库
-- ✅ **错误通知**: 构建失败时提供详细错误信息
+This repository maintains the [`note-gen` AUR package][aur] for Arch Linux (`x86_64`). Installing it compiles NoteGen from source on your machine.
 
-## 📦 安装
+## Installation
 
-从 AUR 安装（推荐）：
+Choose the command for your AUR helper.
 
-```bash
-paru -S note-gen
-# 或
+```sh
 yay -S note-gen
 ```
 
-## 🚀 自动化工作流
-
-### 1. 版本监控 (`check-upstream.yml`)
-- 每小时检查 GitHub Releases
-- 比较当前版本与最新版本
-- 发现更新时触发构建流程
-
-### 2. 自动更新 (`update-aur.yml`)
-- 更新 PKGBUILD 版本号
-- 下载源码并生成校验和
-- 构建包进行验证
-- 生成新的 .SRCINFO
-- 提交变更到仓库
-
-### 3. AUR部署 (`deploy-aur.yml`)
-- PKGBUILD 或 .SRCINFO 变更时触发
-- 验证包构建
-- 自动部署到 AUR 仓库
-
-## 🛠️ 手动维护
-
-### 本地构建测试
-
-```bash
-# 克隆仓库
-git clone https://github.com/YOUR_USERNAME/note-gen-aur.git
-cd note-gen-aur
-
-# 下载源码
-makepkg -f
-
-# 安装
-sudo pacman -U note-gen-*.pkg.tar.zst
+```sh
+paru -S note-gen
 ```
 
-### 手动更新版本
+<details>
+<summary>Build manually with makepkg</summary>
 
-```bash
-# 更新版本号
-sed -i 's/^pkgver=.*/pkgver=NEW_VERSION/' PKGBUILD
-sed -i 's/^pkgrel=.*/pkgrel=1/' PKGBUILD
-
-# 生成校验和
-makepkg -g
-
-# 更新校验和到 PKGBUILD
-makepkg --geninteg
-
-# 生成 .SRCINFO
-makepkg --printsrcinfo > .SRCINFO
-
-# 提交变更
-git add PKGBUILD .SRCINFO
-git commit -m "Update to NEW_VERSION"
-git push
+```sh
+sudo pacman -S --needed base-devel git
+git clone https://aur.archlinux.org/note-gen.git
+cd note-gen
 ```
 
-## 🔑 配置要求
+Review `PKGBUILD` and `note-gen.install`, then run `makepkg` as a regular user.
 
-### GitHub Secrets
+```sh
+makepkg -si
+```
 
-为了启用完整的自动化功能，需要在仓库设置中配置以下 Secrets：
+</details>
 
-- `AUR_SSH_KEY`: AUR 仓库的 SSH 私钥
+Launch **NoteGen** from your application menu or run `note-gen` in a terminal.
 
-### AUR 设置
+## Updates and support
 
-1. 创建 AUR SSH 密钥对：
-   ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/aur_key
-   ```
+GitHub Actions checks for [upstream releases][releases] every hour. The [release workflow][builds] publishes each update to the AUR once the build passes.
 
-2. 添加公钥到 AUR：
-   - 复制 `aur_key.pub` 内容到 AUR 账户的 SSH 密钥设置中
+- For build or installation failures, [open a packaging issue][issues]. Include the package version and the first error in the build log.
+- For application bugs and feature requests, use the [NoteGen issue tracker][app-issues].
 
-3. 添加私钥到 GitHub Secrets：
-   - 复制 `aur_key` 内容作为 `AUR_SSH_KEY` Secret
+## License
 
-## 🆘 故障排除
+The packaging files use the MIT license. NoteGen is licensed under [GPL-3.0-only][license].
 
-### 构建失败
-
-1. 检查依赖项是否完整
-2. 验证 Rust 工具链版本
-3. 检查 Node.js 和 pnpm 版本
-4. 查看构建日志中的详细错误
-
-### AUR 提交失败
-
-1. 验证 SSH 密钥配置
-2. 检查 AUR 包名称冲突
-3. 确认 PKGBUILD 语法正确
-4. 验证 .SRCINFO 格式
-
-### 版本检测问题
-
-1. 检查上游 GitHub API 可访问性
-2. 验证版本号格式解析
-3. 手动检查版本号比较逻辑
-
-## 📋 维护检查清单
-
-定期检查以下项目：
-
-- [ ] 自动化工作流正常运行
-- [ ] AUR 包没有用户投诉
-- [ ] 构建依赖项保持更新
-- [ ] 安全漏洞扫描
-- [ ] 版本监控及时准确
-
-## 🤝 贡献
-
-发现问题或改进建议？欢迎提交 Issue 或 Pull Request！
-
-### 紧急处理
-
-如果自动化流程失败，可以：
-
-1. 手动执行更新流程
-2. 检查 GitHub Actions 日志
-3. 在 AUR 页面回复用户反馈
-4. 必要时手动回滚到稳定版本
-
-## 📄 许可证
-
-本维护仓库遵循 MIT 许可证。NoteGen 软件本身受其原始许可证约束。
+[aur]: https://aur.archlinux.org/packages/note-gen
+[upstream]: https://github.com/codexu/note-gen
+[releases]: https://github.com/codexu/note-gen/releases
+[builds]: https://github.com/ChHsiching/note-gen-aur/actions/workflows/deploy-aur.yml
+[issues]: https://github.com/ChHsiching/note-gen-aur/issues
+[app-issues]: https://github.com/codexu/note-gen/issues
+[license]: https://github.com/codexu/note-gen/blob/dev/LICENSE
+[version-badge]: https://img.shields.io/aur/version/note-gen?label=AUR&logo=archlinux&logoColor=white
+[build-badge]: https://img.shields.io/github/actions/workflow/status/ChHsiching/note-gen-aur/deploy-aur.yml?branch=main&label=build&logo=githubactions&logoColor=white
+[license-badge]: https://img.shields.io/aur/license/note-gen?label=NoteGen%20license&color=007ec6
